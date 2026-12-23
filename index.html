@@ -174,6 +174,16 @@ details[open] summary::after{content:"–"}
 label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
 label.row{grid-template-columns:1fr auto;align-items:center;gap:10px}
 input[type=text],input[type=number],select{font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:44px;width:100%}
+textarea{font:16px/1.4 Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;min-height:110px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.lbar div{height:100%;width:0;background:var(--acc)}
+#lyrList{display:grid;gap:6px;max-height:340px;overflow-y:auto;overscroll-behavior:contain}
+.lrow{display:grid;grid-template-columns:44px 74px minmax(0,1fr) 44px;gap:5px;align-items:center;border-radius:8px}
+.lrow.now{background:var(--accd);box-shadow:0 0 0 2px var(--acc)}
+.lrow button{padding:0;font-size:14px}
+.lrow input[type=text]{padding:8px 7px}
+#lyrTap{min-height:60px;font-size:17px}
 input[type=color]{width:54px;height:36px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:2px;cursor:pointer}
 input[type=range]{accent-color:var(--acc);width:100%;min-height:28px}
 input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px}
@@ -199,7 +209,7 @@ input[type=file]::file-selector-button{font:600 13px Inter,sans-serif;border:1px
 <body>
 <header>
   <h1>Track-Visualizer</h1>
-  <p>Song, Bild und Logo reinziehen, Farben und Titel anpassen, als 1080p-Video aufnehmen. Läuft komplett offline in deinem Browser.</p>
+  <p>Song, Bild und Logo reinziehen, Farben und Titel anpassen, als 1080p-Video aufnehmen. Läuft direkt in deinem Browser, nichts wird hochgeladen.</p>
 </header>
 <main>
   <section>
@@ -258,6 +268,41 @@ input[type=file]::file-selector-button{font:600 13px Inter,sans-serif;border:1px
     </details>
 
     <details open>
+      <summary>Liedtext</summary>
+      <div class="grp">
+        <label class="row" style="font-size:15px;color:var(--ink);font-weight:600">Liedtext erkennen und anzeigen<input type="checkbox" id="lyrOn"></label>
+        <div class="grp" id="lyrMore" style="padding:0" hidden>
+          <div class="two">
+            <label>Sprache im Song<select id="lyrLang"><option value="german">Deutsch</option><option value="english">Englisch</option><option value="spanish">Spanisch</option><option value="french">Französisch</option><option value="italian">Italienisch</option><option value="turkish">Türkisch</option><option value="polish">Polnisch</option><option value="russian">Russisch</option><option value="portuguese">Portugiesisch</option><option value="dutch">Niederländisch</option></select></label>
+            <label>Genauigkeit<select id="lyrModel"><option value="Xenova/whisper-small">Genau, nur am Computer (lädt einmal 250 MB)</option><option value="Xenova/whisper-base">Schnell, fürs Handy (80 MB, ungenauer)</option></select></label>
+          </div>
+          <label>Nur-Gesang-Spur (optional, wird viel genauer)<input type="file" id="fVocal" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"></label>
+          <p class="note">Die Gesang-Spur muss gleich lang sein wie der Track und am selben Punkt anfangen. Sie wird nur zum Erkennen benutzt.</p>
+          <button id="lyrGo" class="main" type="button">Liedtext jetzt erkennen</button>
+          <div class="lbar" id="lyrBar" hidden><div></div></div>
+          <p class="note" id="lyrMsg" role="status">Lade einen Song, dann geht es von allein los.</p>
+          <div id="lyrList"></div>
+          <div class="two">
+            <button id="lyrAdd" type="button">+ Zeile hier</button>
+            <button id="lyrClear" type="button">Text löschen</button>
+          </div>
+          <label>Richtigen Text einfügen (falls etwas falsch verstanden wurde)<textarea id="lyrPaste" placeholder="Eine Zeile pro Textzeile"></textarea></label>
+          <button id="lyrMatch" type="button">Erkannte Zeilen damit korrigieren</button>
+          <button id="lyrUse" type="button">Als neue Zeilen nehmen und selbst antippen</button>
+          <button id="lyrTap" class="main" type="button" hidden>Jetzt!</button>
+          <div class="two">
+            <label>Textgröße<input type="range" id="lyrSize" min="36" max="100" value="62"></label>
+            <label>Stil<select id="lyrStyle"><option value="fade">Einblenden</option><option value="kara">Karaoke (füllt sich)</option></select></label>
+          </div>
+          <div class="two">
+            <label class="row">Nächste Zeile zeigen<input type="checkbox" id="lyrNext" checked></label>
+            <label class="row">Großbuchstaben<input type="checkbox" id="lyrUpper"></label>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details open>
       <summary>Text</summary>
       <div class="grp">
         <label>Titel<input type="text" id="title" value="Künstler X Künstler - Tracktitel"></label>
@@ -292,6 +337,7 @@ input[type=file]::file-selector-button{font:600 13px Inter,sans-serif;border:1px
           <label>Hintergrund außen<input type="color" id="bg2" value="#170f0a"></label>
           <label>Balken<input type="color" id="cBar" value="#efe2cd"></label>
           <label>Text<input type="color" id="cText" value="#f5ede2"></label>
+ <label>Liedtext<input type="color" id="cLyric" value="#f5ede2"></label>
           <label>Fortschritt<input type="color" id="cAcc" value="#dcc39e"></label>
           <label>Platte<input type="color" id="cVinyl" value="#121212"></label>
           <label>Etikett<input type="color" id="cLabel" value="#ead9b8"></label>
@@ -382,8 +428,8 @@ const W=1920,H=1080;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const au=$('au');
 const S={};
-const fields=['logoStyle','logoSize','logoMirror','logoKeyOut','logoTint','lasers','spots','fog','glitch','bzoom','strobe','lightAmt','coverSpin','barMode','halo','parts','grain','flash','rays','arm','shake','nParts','style','showProg','cLabel','cInk','rpm','discBars','scratch','title','logoText','font','logoFont','titleSize','showTime','bg1','bg2','cBar','cText','cAcc','cVinyl','nBars','barW','barH','sens','pulse','vSize','bassSide','spin','glow','zoom','coverX','coverY','bgBlur','bgDark','from','to','quality'];
-let coverImg=null,logoImg=null,bgImg=null;
+const fields=['lyrOn','lyrLang','lyrModel','lyrSize','lyrStyle','lyrNext','lyrUpper','cLyric','logoStyle','logoSize','logoMirror','logoKeyOut','logoTint','lasers','spots','fog','glitch','bzoom','strobe','lightAmt','coverSpin','barMode','halo','parts','grain','flash','rays','arm','shake','nParts','style','showProg','cLabel','cInk','rpm','discBars','scratch','title','logoText','font','logoFont','titleSize','showTime','bg1','bg2','cBar','cText','cAcc','cVinyl','nBars','barW','barH','sens','pulse','vSize','bassSide','spin','glow','zoom','coverX','coverY','bgBlur','bgDark','from','to','quality'];
+let coverImg=null,logoImg=null,bgImg=null,lyrSaved=false;
 let actx=null,an=null,dest=null,freq=null,lv=[];
 let rec=null,chunks=[],recMime='',recTo=0,recFrom=0,lastBlob=null,downloads=null;
 
@@ -408,6 +454,7 @@ function read(){
 }
 try{
   const saved=JSON.parse(localStorage.getItem('trackviz1')||'null');
+  lyrSaved=!!(saved&&saved.lyrModel);
   if(saved&&saved.logoText==='DEIN LABEL')delete saved.logoText;
   if(saved)for(const f of fields){const e=$(f);if(e&&f in saved){if(e.type==='checkbox')e.checked=!!saved[f];else e.value=saved[f]}}
 }catch(_){}
@@ -418,6 +465,7 @@ $('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}"><
 $('clubOn').onclick=()=>{
   const i=PRESETS.findIndex(p=>p[0]==='Club');
   ['bg1','bg2','cBar','cText','cAcc','cVinyl','cLabel','cInk'].forEach((id,k)=>$(id).value=PRESETS[i][k+1]);
+  $('cLyric').value=$('cText').value;
   for(const id of['lasers','spots','fog','glitch','bzoom','halo','parts','grain','glow'])$(id).checked=true;
   $('barMode').value='led';$('shake').value=35;
   read();say('Club-Look an. Farben kannst du weiter frei ändern.');
@@ -426,6 +474,7 @@ $('presets').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const p=PRESETS[b.dataset.i];
   ['bg1','bg2','cBar','cText','cAcc','cVinyl','cLabel','cInk'].forEach((id,k)=>$(id).value=p[k+1]);
+  $('cLyric').value=$('cText').value;
   read();
 });
 
@@ -443,6 +492,7 @@ function loadImg(file,cb){
   img.src=URL.createObjectURL(file);
 }
 function loadAudio(file){
+  lyrNewSong(file);
   au.src=URL.createObjectURL(file);
   au.load();
   const t=$('title');
@@ -547,7 +597,7 @@ $('fromCover').onclick=()=>{
   $('bg1').value=hsl2hex(h,sc,.24);
   $('bg2').value=hsl2hex(h,sc*.8,.06);
   $('cBar').value=hsl2hex(h,.45,.88);
-  $('cText').value=hsl2hex(h,.3,.96);
+  $('cText').value=$('cLyric').value=hsl2hex(h,.3,.96);
   $('cAcc').value=hsl2hex(h,.65,.72);
   if(S.style==='disc'){$('cVinyl').value=hsl2hex(h,Math.min(.8,s+.2),.25);$('bg1').value=hsl2hex(h,.25,.78);$('bg2').value=hsl2hex(h,.3,.4)}
   read();say('Farben aus dem Bild übernommen.');
@@ -606,7 +656,7 @@ function draw(ms){
 
   const n=S.nBars;
   const bass=levels(n,t);
-  const cx=W/2,cy=380,R0=S.vSize;
+  const LY=S.lyrOn,R0=LY?Math.min(290,S.vSize*.84):S.vSize,cx=W/2,cy=LY?Math.max(300,R0+20):380;
   const R=R0*(1+bass*S.pulse/100*.09);
 
   fxStart(t,bass);
@@ -651,7 +701,7 @@ function draw(ms){
   const ly=R0+cy+70,lg=getLogo();
   let lh=0;
   if(lg){
-    lh=S.logoSize;let lw=lg.width*lh/lg.height;
+    lh=S.logoSize*(LY?.75:1);let lw=lg.width*lh/lg.height;
     if(lw>1000){lw=1000;lh=lg.height*lw/lg.width}
     ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=14;
     ctx.drawImage(lg,cx-lw/2,ly-45,lw,lh);ctx.shadowBlur=0;
@@ -671,7 +721,9 @@ function draw(ms){
   ctx.fillStyle=S.cText;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=16;
   ctx.fillText(S.title,cx,ty);ctx.shadowBlur=0;
 
-  progress(cx,Math.min(H-40,ty+70),1240);
+  const py=Math.min(H-(LY?170:40),ty+70);
+  progress(cx,py,1240);
+  if(LY)drawLyrics(cx,(py+H)/2-(S.lyrNext?22:0)+(S.showTime?14:0));
   fxEnd(bass);
   ui();
   requestAnimationFrame(draw);
@@ -734,7 +786,7 @@ function drawDisc(t){
   }else ctx.drawImage(paperTex(),0,0);
 
   const n=S.nBars,bass=levels(n,t);
-  const cx=W/2,cy=H/2-(S.showProg?20:0),R0=S.vSize*1.6,R=R0*(1+bass*S.pulse/100*.05);
+  const LY=S.lyrOn,cx=W/2,R0=LY?Math.min(390,S.vSize*1.28):S.vSize*1.6,cy=LY?R0+45:H/2-(S.showProg?20:0),R=R0*(1+bass*S.pulse/100*.05);
   const ang=(au.paused&&!rec?t*.15:t*S.rpm/60*Math.PI*2);
 
   fxStart(t,bass);
@@ -813,6 +865,7 @@ function drawDisc(t){
   ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=3;ctx.stroke();
 
   if(S.arm)tonearm(cx,cy,R);
+  if(LY)drawLyrics(cx,(cy+R0+H-46)/2-(S.lyrNext?28:0));
   progress(cx,H-46,1240);
   fxEnd(bass);
 }
@@ -901,6 +954,253 @@ function sprayText(txt){
   for(let i=0;i<2600;i++){o.globalAlpha=.3+r()*.6;o.beginPath();o.arc(r()*out.width,r()*out.height,.5+r()*2.2,0,7);o.fill()}
   o.globalAlpha=1;o.globalCompositeOperation='source-over';
   return trim(tint(out));
+}
+
+/* ---------- Liedtext: erkennen, bearbeiten, zeichnen ---------- */
+// Zeile: {t:Start in Sekunden oder null, e:Ende, x:Text}
+let lyr=[],lyrFile=null,lyrVocal=null,lyrWorker=null,lyrJob=0,lyrNow=-1;
+const lsay=x=>$('lyrMsg').textContent=x;
+const lkey=()=>lyrFile?'trackviz-lyr:'+lyrFile.name+':'+lyrFile.size:'';
+function lyrSave(){try{if(lkey())localStorage.setItem(lkey(),JSON.stringify(lyr))}catch(_){}}
+function lyrSort(){lyr.sort((a,b)=>(a.t??1e9)-(b.t??1e9))}
+const tfmt=s=>s==null?'–':Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+function tparse(v){const m=v.trim().replace(',','.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?(+(m[1]||0))*60+ +m[2]:null}
+
+// Handys haben für das große Modell zu wenig Speicher
+const phone=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+if(phone&&!lyrSaved){$('lyrModel').value='Xenova/whisper-base';read()}
+function lyrShow(){$('lyrMore').hidden=!$('lyrOn').checked}
+lyrShow();
+$('lyrOn').addEventListener('change',()=>{lyrShow();if($('lyrOn').checked&&lyrFile&&!lyr.length&&!lyrWorker)lyrStart()});
+function lyrNewSong(file){
+  lyrStop();lyrFile=file;lyr=[];lyrVocal=null;$('fVocal').value='';
+  try{lyr=JSON.parse(localStorage.getItem(lkey())||'[]')}catch(_){lyr=[]}
+  lyrList();
+  if(lyr.length)lsay('Gespeicherter Liedtext für diesen Song geladen.');
+  else if($('lyrOn').checked)setTimeout(lyrStart,300);
+  else lsay('');
+}
+$('fVocal').onchange=e=>{lyrVocal=e.target.files[0]||null;if(lyrVocal)lsay('Gesang-Spur geladen. Tippe auf „Liedtext jetzt erkennen“.')};
+
+/* Liste */
+function lyrList(){
+  const box=$('lyrList');box.textContent='';lyrNow=-1;
+  lyr.forEach(l=>{
+    const r=document.createElement('div');r.className='lrow';
+    const mkb=(txt,lab,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',lab);b.onclick=fn;return b};
+    const mki=(val,lab)=>{const i=document.createElement('input');i.type='text';i.value=val;i.setAttribute('aria-label',lab);return i};
+    const tm=mki(tfmt(l.t),'Startzeit'),tx=mki(l.x,'Textzeile');
+    tm.inputMode='decimal';
+    tm.onchange=()=>{const v=tparse(tm.value);if(v==null){tm.value=tfmt(l.t);return}const d=l.t==null?3:Math.max(.5,l.e-l.t);l.t=v;l.e=v+d;lyrSort();lyrList();lyrSave()};
+    tx.oninput=()=>{l.x=tx.value;lyrSave()};
+    r.append(mkb('▶','Ab hier abspielen',()=>{if(l.t!=null&&!rec){au.currentTime=Math.max(0,l.t-.3);if(au.paused)$('play').click()}}),tm,tx,
+      mkb('✕','Zeile löschen',()=>{lyr.splice(lyr.indexOf(l),1);lyrList();lyrSave()}));
+    box.append(r);
+  });
+  lyrTapShow();
+}
+$('lyrAdd').onclick=()=>{const t=au.currentTime||0;lyr.push({t,e:t+3,x:'Neue Zeile'});lyrSort();lyrList();lyrSave()};
+let clearArm=0;
+$('lyrClear').onclick=()=>{
+  if(!lyr.length)return;
+  if(Date.now()-clearArm>4000){clearArm=Date.now();$('lyrClear').textContent='Wirklich löschen?';setTimeout(()=>$('lyrClear').textContent='Text löschen',4000);return}
+  clearArm=0;$('lyrClear').textContent='Text löschen';lyr=[];lyrList();lyrSave();lsay('Liedtext gelöscht.');
+};
+
+/* Antippen im Takt */
+function lyrTapShow(){const n=lyr.find(l=>l.t==null);$('lyrTap').hidden=!n;if(n)$('lyrTap').textContent='Jetzt! → '+n.x}
+$('lyrTap').onclick=()=>{
+  if(au.paused){$('play').click();return lsay('Song läuft. Tippe auf „Jetzt!“, sobald die Zeile gesungen wird.')}
+  const n=lyr.find(l=>l.t==null);if(!n)return;
+  const t=au.currentTime,i=lyr.indexOf(n),pr=lyr[i-1];
+  n.t=t;n.e=t+4;if(pr&&pr.t!=null&&pr.e>t&&pr.t<t)pr.e=t;
+  lyrList();lyrSave();
+  if(!lyr.some(l=>l.t==null)){lyrSort();lyrList();lsay('Fertig, alle Zeilen haben eine Zeit.')}
+};
+const pasteLines=()=>$('lyrPaste').value.split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/^[\[(].*[\])]$/.test(x));
+$('lyrUse').onclick=()=>{
+  const p=pasteLines();if(!p.length)return lsay('Füge zuerst oben den Text ein.');
+  lyr=p.map(x=>({t:null,e:null,x}));lyrList();lyrSave();
+  lsay('Spiel den Song ab und tippe bei jeder Zeile auf „Jetzt!“.');
+};
+
+/* Eingefügten Text auf die erkannten Zeilen legen (auch wenn der Remix Teile wiederholt oder umstellt) */
+const norm=x=>x.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'');
+function lev(a,b){
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){let d=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const c=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=c}}
+  return p[b.length];
+}
+function lyrMatchText(rows,lines){
+  const w=[];
+  lines.forEach(l=>{const a=l.split(/\s+/);a.forEach((x,i)=>w.push({x,n:norm(x),s:i===0,z:i===a.length-1}))});
+  let hit=0;
+  for(const r of rows){
+    const q=norm(r.x);if(q.length<4)continue;
+    let best=0,bx='';
+    for(let i=0;i<w.length;i++){
+      let c='';
+      for(let j=i;j<w.length&&j<i+24;j++){
+        c+=w[j].n;
+        if(c.length<q.length*.65)continue;if(c.length>q.length*1.45)break;
+        const sc=1-lev(q,c)/Math.max(q.length,c.length)+(w[i].s?.05:0)+(w[j].z?.05:0);
+        if(sc>best){best=sc;bx=w.slice(i,j+1).map(k=>k.x).join(' ')}
+      }
+    }
+    if(best>=.52){r.x=bx;hit++}
+  }
+  return hit;
+}
+$('lyrMatch').onclick=()=>{
+  const p=pasteLines();if(!p.length)return lsay('Füge zuerst oben den richtigen Text ein.');
+  if(!lyr.length)return lsay('Es gibt noch keine erkannten Zeilen. Tippe erst auf „Liedtext jetzt erkennen“.');
+  const n=lyrMatchText(lyr,p);lyrList();lyrSave();
+  lsay(n+' von '+lyr.length+' Zeilen mit deinem Text korrigiert.'+(n<lyr.length?' Den Rest kannst du in der Liste ändern.':''));
+};
+
+/* Erkennung läuft in einem Worker, der Song verlässt das Gerät nicht */
+const LYR_WORKER=`
+import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+env.allowLocalModels=false;
+if(typeof caches==='undefined')env.useBrowserCache=false;
+onmessage=async({data:{pcm,model,language}})=>{
+  try{
+    const f={};
+    const p=await pipeline('automatic-speech-recognition',model,{dtype:'q8',device:'wasm',progress_callback:x=>{
+      if(x.status==='progress'&&x.total){f[x.file]=[x.loaded,x.total];let a=0,b=0;for(const k in f){a+=f[k][0];b+=f[k][1]}postMessage({load:a,total:b})}
+    }});
+    postMessage({ready:1});
+    const SR=16000,N=pcm.length;let o=0;
+    while(o<N-SR){
+      const seg=pcm.slice(o,o+30*SR),len=seg.length/SR;let e=0;for(const v of seg)e+=v*v;
+      let adv=len,out=[];
+      if(Math.sqrt(e/seg.length)>.004){
+        // Whispers eigene Sperrliste (Noten, Klammern …): ohne sie kommt bei Musik nur "*Musik*" heraus
+        const opt={language,task:'transcribe',return_timestamps:true,max_new_tokens:200,bad_words_ids:(p.model.generation_config.suppress_tokens||[]).map(k=>[k])};
+        let r=await p(seg,opt);
+        const ws=(r.text||'').toLowerCase().split(' ').filter(Boolean);
+        if(ws.length>30&&new Set(ws).size/ws.length<.2)r=await p(seg,{...opt,no_repeat_ngram_size:4});
+        let c=(r.chunks||[]).map(k=>({t:k.timestamp[0]??0,e:k.timestamp[1],x:k.text}));
+        const l=c[c.length-1];
+        if(l&&o+30*SR<N&&(l.e==null||l.e>=len-.3)&&l.t>8){c.pop();adv=l.t}
+        else if(l&&l.e!=null&&l.e>15)adv=l.e;
+        out=c.map(k=>({t:k.t+o/SR,e:Math.min(k.e??k.t+4,len)+o/SR,x:k.x}));
+      }
+      o+=Math.round(adv*SR);
+      postMessage({rows:out,done:Math.min(1,o/N)});
+    }
+    postMessage({end:1});
+  }catch(err){postMessage({err:String(err&&err.message||err)})}
+};`;
+async function lyrPcm(file){
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const buf=await new OC(1,16000,16000).decodeAudioData(await file.arrayBuffer());
+  const oc=new OC(1,Math.ceil(buf.duration*16000),16000),src=oc.createBufferSource();
+  src.buffer=buf;src.connect(oc.destination);src.start();
+  const d=(await oc.startRendering()).getChannelData(0);
+  let m=0;for(const v of d)m=Math.max(m,Math.abs(v));
+  if(m>0){const g=.95/m;for(let i=0;i<d.length;i++)d[i]*=g}
+  return d;
+}
+// Typische Fehl-Ausgaben bei reiner Musik
+const JUNK=/^(musik|music|applaus|untertitel.*|.*amara\.org.*|vielen dank.*|thanks? (you )?for watching.*|copyright.*|.*(zdf|swr|wdr|ard text|funk).*20\d\d.*|bis zum n(ä|a)chsten mal.*|you|\.+)[.!\s]*$/i;
+function lyrClean(rows){
+  const out=[];
+  for(const r of rows){
+    let x=r.x.replace(/[♪♫#*]+/g,' ').replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+    x=x.replace(/((?:[^\s]+\s+){0,5}?[^\s]+?)[,.!]?(?:\s+\1[,.!]?){3,}(?=\s|$)/gi,'$1 $1 $1');
+    if(!norm(x)||JUNK.test(x))continue;
+    // lange Zeilen teilen, Zeit nach Textlänge
+    const ws=x.split(' '),n=Math.max(1,Math.ceil(x.length/46)),per=x.length/n;
+    let cur='',t=r.t;const parts=[];
+    for(const w of ws){cur+=(cur?' ':'')+w;if(parts.length<n-1&&(cur.length>=per||(cur.length>per*.7&&/[,.!?]$/.test(w)))){parts.push(cur);cur=''}}
+    if(cur)parts.push(cur);
+    for(const q of parts){const d=(r.e-r.t)*q.length/x.length;out.push({t:+t.toFixed(2),e:+(t+d).toFixed(2),x:q.replace(/[,;]$/,'')});t+=d}
+  }
+  return out;
+}
+function lyrStop(){
+  lyrJob++;if(lyrWorker){lyrWorker.terminate();wake(false)}lyrWorker=null;
+  $('lyrGo').textContent='Liedtext jetzt erkennen';$('lyrBar').hidden=true;
+  try{localStorage.removeItem('trackviz-lyr-run')}catch(_){}
+}
+$('lyrGo').onclick=()=>{if(lyrWorker){lyrStop();lsay('Erkennung abgebrochen.')}else lyrStart()};
+async function lyrStart(){
+  const f=lyrVocal||lyrFile;
+  if(!f)return lsay('Lade zuerst oben einen Song.');
+  if(rec)return lsay('Erst die Aufnahme beenden.');
+  lyrStop();wake(true);const job=lyrJob,bar=$('lyrBar').firstElementChild;
+  $('lyrGo').textContent='Abbrechen';$('lyrBar').hidden=false;bar.style.width='0';
+  lsay('Song wird vorbereitet …');
+  const url=URL.createObjectURL(new Blob([LYR_WORKER],{type:'text/javascript'}));
+  const wk=lyrWorker=new Worker(url,{type:'module'});
+  const fail=m=>{if(job!==lyrJob)return;lyrStop();lsay(m)};
+  wk.onerror=()=>fail('Die Erkennung konnte nicht starten. Prüfe deine Internetverbindung und versuch es nochmal.');
+  let pcm;
+  try{pcm=await lyrPcm(f)}catch(_){return fail('Diese Audiodatei kann der Browser nicht lesen. Probier MP3 oder WAV.')}
+  if(job!==lyrJob)return;
+  // Merker: stürzt der Browser am großen Modell ab, wird beim nächsten Mal das kleine gewählt
+  try{localStorage.setItem('trackviz-lyr-run',S.lyrModel)}catch(_){}
+  const old=lyr;let fresh=[],t0=0;
+  wk.onmessage=({data:d})=>{
+    if(job!==lyrJob)return;
+    if(d.err)return fail('Das hat nicht geklappt. Prüfe deine Internetverbindung oder stell die Genauigkeit auf „Schnell“. ('+d.err.slice(0,90)+')');
+    if(d.total){bar.style.width=d.load/d.total*100+'%';lsay('Sprachmodell wird geladen (nur beim ersten Mal): '+Math.round(d.load/1048576)+' MB')}
+    if(d.ready){t0=Date.now();bar.style.width='0';lsay('Ich höre mir den Song an …')}
+    if(d.rows){
+      const c=lyrClean(d.rows);
+      if(c.length){fresh=fresh.concat(c);lyr=fresh;lyrSort();lyrList()}
+      bar.style.width=d.done*100+'%';
+      const left=Math.round((Date.now()-t0)/1000*(1/d.done-1));
+      if(d.done<1)lsay('Erkenne Text: '+Math.round(d.done*100)+' %, noch ca. '+(left>90?Math.round(left/60)+' Minuten':left+' Sekunden'));
+    }
+    if(d.end){
+      lyrStop();
+      if(fresh.length){lyrSave();lsay(fresh.length+' Zeilen erkannt. Bitte einmal prüfen: Bei Remixen werden Wörter oft falsch verstanden.')}
+      else{lyr=old;lyrList();lsay('Kein Gesang erkannt. Probier eine Nur-Gesang-Spur oder füge den Text selbst ein.')}
+    }
+  };
+  wk.postMessage({pcm,model:S.lyrModel,language:S.lyrLang},[pcm.buffer]);
+}
+try{
+  if(localStorage.getItem('trackviz-lyr-run')){
+    if(localStorage.getItem('trackviz-lyr-run').includes('small')){
+      $('lyrModel').value='Xenova/whisper-base';read();
+      lsay('Beim letzten Mal wurde die Erkennung unterbrochen, vielleicht war der Speicher zu knapp. Ich habe auf „Schnell“ gestellt.');
+    }else{
+      $('lyrOn').checked=false;read();
+      say('Die Liedtext-Erkennung wurde beim letzten Mal unterbrochen, vielleicht war der Speicher zu knapp. Mach es am besten am Computer oder füge den Text selbst ein.');
+    }
+    localStorage.removeItem('trackviz-lyr-run');
+  }
+}catch(_){}
+
+/* Zeichnen */
+function lyrLine(x,cx,y,fs,alpha,fill){
+  if(S.lyrUpper)x=x.toUpperCase();
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  do{ctx.font=`700 ${fs}px "${S.font}",sans-serif`;fs-=2}while(ctx.measureText(x).width>W*.9&&fs>20);
+  const w=ctx.measureText(x).width,x0=cx-w/2;
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.lineJoin='round';ctx.lineWidth=fs*.16;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.strokeText(x,x0,y);
+  ctx.fillStyle=S.cLyric;ctx.fillText(x,x0,y);
+  if(fill>0){ctx.beginPath();ctx.rect(x0-4,y-fs,(w+8)*fill,fs*2);ctx.clip();ctx.fillStyle=S.cAcc;ctx.fillText(x,x0,y)}
+  ctx.restore();
+}
+function drawLyrics(cx,y){
+  const c=au.currentTime||0;let k=-1;
+  for(let i=0;i<lyr.length;i++)if(lyr[i].t!=null&&lyr[i].t<=c)k=i;
+  const l=lyr[k],nx=lyr[k+1],on=l&&c<l.e+.8;
+  if(on){
+    const a=Math.min(1,(c-l.t)/.18+.15,Math.max(0,(l.e+.8-c)/.3));
+    lyrLine(l.x,cx,y+(1-Math.min(1,(c-l.t)/.18))*14,S.lyrSize,a,S.lyrStyle==='kara'?Math.min(1,(c-l.t)/Math.max(.3,l.e-l.t)):0);
+  }
+  if(S.lyrNext&&nx&&nx.t!=null&&nx.t-c<5)lyrLine(nx.x,cx,y+S.lyrSize*.62+34,S.lyrSize*.58,.75,0);
+  const now=on?k:-1;
+  if(now!==lyrNow){
+    const ch=$('lyrList').children;ch[lyrNow]?.classList.remove('now');lyrNow=now;
+    const r=ch[now];if(r){r.classList.add('now');const b=$('lyrList');if(!b.contains(document.activeElement))b.scrollTop=r.offsetTop-b.offsetTop-b.clientHeight/3}
+  }
 }
 
 /* ---------- Balken (alle Formen) ---------- */
@@ -1095,9 +1395,13 @@ function tonearm(cx,cy,R){
 }
 requestAnimationFrame(draw);
 
+// Bildschirm anlassen, solange erkannt oder aufgenommen wird
+let wakeL=null;
+async function wake(on){try{if(on&&!wakeL)wakeL=await navigator.wakeLock.request('screen');else if(!on&&wakeL){await wakeL.release();wakeL=null}}catch(_){wakeL=null}}
 /* ---------- Aufnahme ---------- */
 function say(s){$('msg').textContent=s}
 $('rec').onclick=async()=>{
+  if(lyrWorker)return say('Der Liedtext wird gerade noch erkannt. Danach kannst du aufnehmen.');
   if(!au.src){say('Wähle zuerst einen Song aus.');$('fAudio').click();return}
   if(!au.duration)return say('Der Song lädt noch, kurz warten.');
   if(!window.MediaRecorder||!cv.captureStream)return say('Dieser Browser kann keine Videos aufnehmen. Bitte Chrome oder Edge nutzen.');
@@ -1117,6 +1421,7 @@ $('rec').onclick=async()=>{
   await new Promise(r=>setTimeout(r,250));
   rec.start(1000);
   try{await au.play()}catch(_){}
+  wake(true);
   $('rec').disabled=true;$('stop').hidden=false;$('recbar').classList.add('show');$('out').classList.remove('show');
   say('Aufnahme läuft … Tab offen lassen.');
 };
@@ -1129,6 +1434,7 @@ function stopRec(){
   if(r.state!=='inactive')r.stop();
 }
 function finish(){
+  wake(false);
   $('rec').disabled=false;$('stop').hidden=true;$('recbar').classList.remove('show');
   if(cancelled){cancelled=false;chunks=[];return say('Aufnahme abgebrochen.')}
   const type=(recMime||chunks[0]?.type||'video/webm').split(';')[0];
